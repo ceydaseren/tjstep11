@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 11 — Reinforce With Evidence | Timeline Jumpers</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@300;400;600&display=swap');
+
+  :root {
+    --cyan: #1cd6e7;
+    --magenta: #f62bd1;
+    --purple: #8051c8;
+    --amber: #f4a749;
+    --phase: #8051c8;
+    --bg: #0a0a1f;
+    --mid: #15122e;
+    --card: rgba(30,26,62,0.6);
+    --border: rgba(255,255,255,0.08);
+    --glow-border: rgba(128,81,200,0.35);
+    --text: #f8f5ff;
+    --text-sec: rgba(248,245,255,0.72);
+    --gradient: linear-gradient(135deg, #1cd6e7, #8051c8, #f62bd1);
+    --gradient-phase: linear-gradient(135deg, #8051c8, #5a3a9a);
+    --amber-glow: rgba(244,167,73,0.35);
+    --amber-soft: rgba(244,167,73,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .star {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: twinkle var(--dur,3s) ease-in-out infinite var(--delay,0s); opacity: 0;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity:0; transform:scale(0.8); }
+    50% { opacity:var(--op,0.6); transform:scale(1); }
+  }
+
+  .cosmic-bg { position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .cosmic-bg::before {
+    content:''; position:absolute; top:-20%; left:-10%; width:60%; height:60%;
+    background:radial-gradient(ellipse,rgba(128,81,200,0.09) 0%,transparent 70%);
+  }
+  .cosmic-bg::after {
+    content:''; position:absolute; bottom:-10%; right:-10%; width:55%; height:55%;
+    background:radial-gradient(ellipse,rgba(128,81,200,0.07) 0%,transparent 70%);
+  }
+  .cosmic-mid {
+    position:fixed; top:40%; left:30%; width:50%; height:50%;
+    background:radial-gradient(ellipse,rgba(128,81,200,0.08) 0%,transparent 70%);
+    pointer-events:none; z-index:0;
+  }
+
+  .cursor-dot {
+    position:fixed; border-radius:50%; pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%); animation:dotFade 0.6s ease forwards;
+  }
+  @keyframes dotFade {
+    0% { opacity:0.9; transform:translate(-50%,-50%) scale(1); }
+    100% { opacity:0; transform:translate(-50%,-50%) scale(0.2); }
+  }
+  .cursor-sparkle {
+    position:fixed; pointer-events:none; z-index:9999; font-size:12px;
+    transform:translate(-50%,-50%); animation:sparkleFade 0.8s ease forwards;
+  }
+  @keyframes sparkleFade {
+    0% { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    100% { opacity:0; transform:translate(-50%,-120%) scale(0.5); }
+  }
+  @keyframes tapRipple { from{transform:scale(0);opacity:1;} to{transform:scale(2.5);opacity:0;} }
+
+  .page-wrap { position:relative; z-index:1; }
+
+  /* ── INTENTION BLOCK ── */
+  .intention-block {
+    width:100%; padding:32px 40px; text-align:center;
+    position:relative; background:var(--mid);
+    border-bottom:1px solid var(--border); overflow:hidden;
+  }
+  .intention-block::after {
+    content:''; position:absolute; top:0; left:0; right:0;
+    height:2px; background:var(--gradient);
+  }
+  .phase-eyebrow {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:10px;
+    letter-spacing:0.22em; text-transform:uppercase; color:var(--phase);
+    margin-bottom:14px; text-shadow:0 0 12px rgba(128,81,200,0.7),0 0 24px rgba(128,81,200,0.3);
+  }
+  .intention-statement {
+    font-family:'Fraunces',serif; font-weight:700;
+    font-size:clamp(16px,3vw,20px); color:var(--text);
+    line-height:1.4; max-width:620px; margin:0 auto;
+  }
+  .intention-subtext {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:9px;
+    letter-spacing:0.24em; text-transform:uppercase;
+    color:rgba(248,245,255,0.3); margin-top:14px;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-section { background:var(--mid); border-bottom:1px solid var(--border); padding:18px 40px; }
+  .progress-inner { max-width:720px; margin:0 auto; padding:0 24px; }
+  .progress-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .progress-label { font-family:'Inter',sans-serif; font-weight:600; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-sec); }
+  .progress-count { font-family:'Inter',sans-serif; font-weight:400; font-size:11px; color:var(--text-sec); }
+  .progress-track { height:2px; background:var(--border); border-radius:2px; overflow:hidden; }
+  .progress-fill { height:100%; background:var(--gradient-phase); border-radius:2px; }
+
+  /* ── MAIN CONTENT ── */
+  .main-content { max-width:720px; margin:0 auto; padding:0 24px 80px; }
+
+  /* ── STEP HEADER ── */
+  .step-header {
+    padding:52px 0 36px; border-bottom:1px solid var(--border);
+    margin-bottom:40px; opacity:0; animation:fadeUp 0.6s ease 0.1s forwards;
+  }
+  .step-eyebrow {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:10px;
+    letter-spacing:0.22em; text-transform:uppercase; color:var(--text-sec);
+    margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .step-number-badge-pill {
+    display:inline-flex; align-items:center; justify-content:center;
+    background:var(--phase); color:#fff; font-family:'Inter',sans-serif;
+    font-weight:600; font-size:10px; letter-spacing:0.14em;
+    text-transform:uppercase; padding:4px 10px; border-radius:30px; flex-shrink:0;
+  }
+  .step-title {
+    font-family:'Fraunces',serif; font-weight:700;
+    font-size:clamp(28px,5vw,40px); color:var(--text);
+    line-height:1.15; margin-bottom:12px;
+  }
+  .step-title .gradient-word {
+    background:var(--gradient); -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent; background-clip:text; font-style:italic;
+  }
+  .step-subtitle { font-family:'Inter',sans-serif; font-weight:300; font-size:15px; color:var(--text-sec); line-height:1.7; }
+
+  /* ── SECTION BLOCKS ── */
+  .section-block { margin-bottom:40px; opacity:0; animation:fadeUp 0.6s ease forwards; }
+  .section-block:nth-child(2) { animation-delay:0.2s; }
+  .section-block:nth-child(3) { animation-delay:0.3s; }
+  .section-block:nth-child(4) { animation-delay:0.4s; }
+  .section-block:nth-child(5) { animation-delay:0.5s; }
+  .section-block:nth-child(6) { animation-delay:0.6s; }
+  .section-block:nth-child(7) { animation-delay:0.7s; }
+
+  /* ── CANONICAL section-label ── */
+  .section-label {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:9px;
+    letter-spacing:0.24em; text-transform:uppercase; color:var(--phase);
+    margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid rgba(128,81,200,0.22);
+  }
+
+  /* ── TEACHING COPY ── */
+  .teaching-copy p { font-family:'Inter',sans-serif; font-weight:300; font-size:15px; line-height:1.85; color:var(--text-sec); margin-bottom:16px; }
+  .teaching-copy p:last-child { margin-bottom:0; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    background:rgba(128,81,200,0.07); border:1px solid rgba(128,81,200,0.25);
+    border-radius:14px; padding:28px 32px;
+    box-shadow:0 0 24px rgba(128,81,200,0.06);
+  }
+  .callout-eyebrow {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:9px;
+    letter-spacing:0.24em; text-transform:uppercase; color:var(--phase);
+    margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid rgba(128,81,200,0.18);
+  }
+  .callout p { font-family:'Inter',sans-serif; font-weight:300; font-size:14px; line-height:1.8; color:var(--text-sec); margin-bottom:14px; }
+  .callout p:last-child { margin-bottom:0; }
+
+  /* ── PHRASE CARD — reframe script ── */
+  .phrase-card {
+    background:rgba(244,167,73,0.07); border:1px solid rgba(244,167,73,0.28);
+    border-left:3px solid var(--amber); border-radius:0 14px 14px 0;
+    padding:28px 32px;
+    box-shadow:0 0 20px rgba(244,167,73,0.08);
+  }
+  .phrase-eyebrow {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:9px;
+    letter-spacing:0.22em; text-transform:uppercase; color:var(--amber); margin-bottom:14px;
+  }
+  .phrase-text {
+    font-family:'Fraunces',serif; font-weight:600; font-size:17px;
+    color:var(--text); line-height:1.65; font-style:italic;
+  }
+  .phrase-note {
+    font-family:'Inter',sans-serif; font-weight:300; font-size:13px;
+    color:var(--text-sec); line-height:1.7; margin-top:16px;
+    padding-top:16px; border-top:1px solid var(--border);
+  }
+
+  /* ── JOURNAL CTA CARD ── */
+  .journal-card {
+    background:var(--card); backdrop-filter:blur(20px);
+    border:1px solid rgba(244,167,73,0.3); border-radius:16px;
+    padding:32px; text-align:center;
+    box-shadow:0 0 28px rgba(244,167,73,0.08);
+    transition:box-shadow 0.3s;
+  }
+  .journal-card:hover { box-shadow:0 0 40px rgba(244,167,73,0.18); }
+  .journal-icon {
+    font-size:36px; margin-bottom:16px; display:block;
+    filter:drop-shadow(0 0 12px rgba(244,167,73,0.5));
+  }
+  .journal-title {
+    font-family:'Fraunces',serif; font-weight:700; font-size:22px;
+    color:var(--text); margin-bottom:10px;
+  }
+  .journal-body {
+    font-family:'Inter',sans-serif; font-weight:300; font-size:14px;
+    color:var(--text-sec); line-height:1.8; max-width:520px; margin:0 auto 24px;
+  }
+  .journal-prompt {
+    font-family:'Fraunces',serif; font-weight:600; font-size:16px;
+    color:var(--amber); font-style:italic; margin-bottom:24px;
+    padding:16px 20px;
+    background:rgba(244,167,73,0.08); border-radius:10px;
+    border:1px solid rgba(244,167,73,0.22);
+  }
+  .journal-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn-journal {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:14px 28px; border-radius:30px;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:12px;
+    letter-spacing:0.14em; text-transform:uppercase;
+    text-decoration:none; transition:all 0.25s; cursor:pointer; border:none;
+  }
+  .btn-journal-primary {
+    background:linear-gradient(135deg, #f4a749, #e08a28); color:#0a0a1f;
+    box-shadow:0 6px 20px rgba(244,167,73,0.3);
+  }
+  .btn-journal-primary:hover { opacity:0.9; transform:translateY(-2px); box-shadow:0 10px 28px rgba(244,167,73,0.4); }
+  .btn-journal-ghost {
+    background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.9);
+    border:1px solid rgba(255,255,255,0.6);
+  }
+  .btn-journal-ghost:hover { background:rgba(255,255,255,0.09); border-color:#fff; }
+
+  /* ── FOOTER STACK ── */
+  .footer-stack { margin-top:20px; display:flex; flex-direction:column; gap:12px; }
+  .btn-next-step {
+    display:block; width:100%; padding:18px 24px; background:var(--gradient-phase);
+    color:#fff; font-family:'Inter',sans-serif; font-weight:600; font-size:12px;
+    letter-spacing:0.16em; text-transform:uppercase; text-align:center;
+    text-decoration:none; border-radius:30px; transition:opacity 0.2s; border:none;
+  }
+  .btn-next-step:hover { opacity:0.85; }
+  .btn-skool {
+    display:block; width:100%; padding:18px 24px;
+    background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.9);
+    border:1px solid rgba(255,255,255,0.6); font-family:'Inter',sans-serif;
+    font-weight:600; font-size:12px; letter-spacing:0.16em; text-transform:uppercase;
+    text-align:center; text-decoration:none; border-radius:30px; transition:all 0.2s;
+  }
+  .btn-skool:hover { background:rgba(255,255,255,0.09); border-color:#fff; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+
+  .copyright { text-align:center; padding:32px 24px; font-family:'Inter',sans-serif; font-weight:300; font-size:11px; letter-spacing:0.08em; color:rgba(248,245,255,0.25); border-top:1px solid var(--border); }
+
+  @media (max-width:600px) {
+    .intention-block { padding:24px 20px; }
+    .progress-section { padding:14px 20px; }
+    .step-header { padding:36px 0 24px; }
+    .callout { padding:22px 20px; }
+    .phrase-card { padding:22px 20px; }
+    .journal-card { padding:24px 20px; }
+    .journal-actions { flex-direction:column; align-items:stretch; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="cosmic-bg"></div>
+<div class="cosmic-mid"></div>
+
+<div class="page-wrap">
+
+  <!-- INTENTION BLOCK -->
+  <div class="intention-block">
+    <div class="phase-eyebrow">Stabilization Phase · Step 11 of 12</div>
+    <div class="intention-statement">I am collecting evidence that my new timeline is real, and I am releasing the story of the one I have left behind.</div>
+    <div class="intention-subtext">Set this intention before you begin</div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-section">
+    <div class="progress-inner">
+      <div class="progress-meta">
+        <span class="progress-label">Stabilization Phase</span>
+        <span class="progress-count">Step 11 of 12</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:66.66%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- STEP HEADER -->
+    <div class="step-header">
+      <div class="step-eyebrow">
+        <span class="step-number-badge-pill">Step 11</span>
+        Stabilization Phase
+      </div>
+      <h1 class="step-title">Reinforce With <span class="gradient-word">Evidence</span></h1>
+      <p class="step-subtitle">Two practices that keep your momentum building: collecting proof that your timeline is already arriving, and releasing the story of the one you have left behind.</p>
+    </div>
+
+    <!-- TEACHING COPY -->
+    <div class="section-block teaching-copy">
+      <div class="section-label">The Teaching</div>
+      <p>You made a list of signs and signals in Step 7 so that you would know what to look for. This step builds on that. As those signs begin arriving, you need to record them. Every piece of evidence you capture strengthens your belief, and belief is what keeps the energetic momentum moving. We believe when we see. Right now you are believing before you see. But as you start seeing, you will believe because you are seeing, and that cycle compounds.</p>
+      <p>The physical always takes a little longer than the energetic. That lag is normal. It does not mean this is not working. What it means is that you need to protect your belief while the physical catches up. That is what your evidence log does. On the days nothing obvious shows up, you go back to your list and read it. You remind yourself of what has already come through. That is how you stay anchored.</p>
+      <p>The second practice is equally important. Whenever something appears in your reality that represents the old timeline, you do not spiral into it. You acknowledge it, name it for what it is, and return your attention to where you are going. And when someone asks how you are, you do not retell the old story. Telling that story feeds it energy and anchors you back into what you are trying to leave. You do not need to lie. You simply stop giving it the stage.</p>
+    </div>
+
+    <!-- PART ONE: EVIDENCE LOG -->
+    <div class="section-block">
+      <div class="section-label">Part One: Your Evidence Log</div>
+      <div class="teaching-copy" style="margin-bottom:28px;">
+        <p>Keep a dedicated log, in a journal, a notes app, or a document you can return to daily. Every time a sign, synchronicity, or confirmation arrives, write it down. It does not need to be dramatic. A conversation that comes out of nowhere, a number that keeps appearing, a feeling of ease where there used to be friction, money arriving unexpectedly, an opportunity that lands without effort. These are all evidence. Record them as they come.</p>
+      </div>
+
+      <div class="journal-card">
+        <span class="journal-icon">📓</span>
+        <div class="journal-title">Start Your Evidence Log</div>
+        <div class="journal-body">At the top of a new page in your journal or notes app, write the prompt below. Return to it daily. Every entry you add deepens the belief that makes the next one arrive faster.</div>
+        <div class="journal-prompt">"What signs have I already received?"</div>
+        <div class="journal-actions">
+          <a href="https://notes.apple.com" target="_blank" rel="noopener" class="btn-journal btn-journal-primary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Open Notes App
+          </a>
+          <a href="https://docs.google.com/document/create" target="_blank" rel="noopener" class="btn-journal btn-journal-ghost">Open Google Doc</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PART TWO: WHEN THE OLD SHOWS UP -->
+    <div class="section-block">
+      <div class="section-label">Part Two: When the Old Timeline Appears</div>
+      <div class="teaching-copy" style="margin-bottom:28px;">
+        <p>The old timeline will show up in your physical reality while your new one is still forming. This is the normal lag of dense physical reality catching up to an energetic shift. When it does, you do not engage with it or spiral into it. You acknowledge it, name it, and redirect. Use this phrase every time something appears that you recognise as belonging to where you have been.</p>
+      </div>
+
+      <div class="phrase-card">
+        <div class="phrase-eyebrow">Your Reframe Phrase</div>
+        <div class="phrase-text">"This represents an old timeline that I have shifted away from. I acknowledge that the timeline I am on energetically is still coming into physical form."</div>
+        <div class="phrase-note">Say it out loud or in your head. You are not denying what you see. You are refusing to give it the power of your story. Acknowledge it, say the phrase, and return your attention to your new timeline.</div>
+      </div>
+    </div>
+
+    <!-- PART THREE: STOP TELLING OLD TALES -->
+    <div class="section-block">
+      <div class="section-label">Part Three: Stop Telling Old Tales</div>
+      <div class="teaching-copy" style="margin-bottom:28px;">
+        <p>Every time you retell the story of the old timeline, you feed it energy and anchor yourself back into it. This does not mean you perform positivity or pretend everything is perfect. It means you stop giving the old story the stage. When someone asks how you are, you do not need to go through everything that has been hard. You can simply say something true that also honors where you are going.</p>
+      </div>
+
+      <div class="callout">
+        <div class="callout-eyebrow">What to Say Instead</div>
+        <p>You do not need to lie. You do not need to bypass how you actually feel. But you also do not need to re-narrate the full story of what has been hard. This response is honest, forward-facing, and keeps you out of the energetic loop of the old timeline.</p>
+        <p style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:var(--text);font-style:italic;margin-top:4px;">"Things are okay, and they are getting better and better every day. That is where I am going to leave it."</p>
+      </div>
+    </div>
+
+    <!-- FOOTER STACK -->
+    <div class="footer-stack">
+      <a href="https://ceydaseren.github.io/tjstep12/" class="btn-next-step">Go to Next Step →</a>
+      <a href="https://www.skool.com/timeline-jumpers-9976/classroom" target="_blank" class="btn-skool">Take Me Back to Skool</a>
+    </div>
+
+  </div><!-- /main-content -->
+
+  <div class="copyright">© 2026 Ceyda Seren. All rights reserved.</div>
+
+</div><!-- /page-wrap -->
+
+<script>
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--delay:${Math.random()*4}s;--op:${0.3+Math.random()*0.6};`;
+    starsEl.appendChild(s);
+  }
+
+  if (!('ontouchstart' in window)) {
+    const colors = ['#8051c8','#b393f2','#1cd6e7','#f62bd1'];
+    let moveCount = 0;
+    document.addEventListener('mousemove', e => {
+      moveCount++;
+      const dot = document.createElement('div');
+      dot.className = 'cursor-dot';
+      const size = 4 + Math.random() * 4;
+      const color = colors[Math.floor(Math.random()*colors.length)];
+      dot.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${size}px;height:${size}px;background:${color};box-shadow:0 0 6px ${color};`;
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 600);
+      if (moveCount % 15 === 0) {
+        const spark = document.createElement('div');
+        spark.className = 'cursor-sparkle';
+        spark.textContent = '✦';
+        spark.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;color:${color};`;
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 800);
+      }
+    });
+  }
+
+  if ('ontouchstart' in window) {
+    document.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      const r = document.createElement('div');
+      r.style.cssText = `position:fixed;left:${t.clientX-30}px;top:${t.clientY-30}px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(128,81,200,0.45) 0%,transparent 70%);pointer-events:none;z-index:9999;transform:scale(0);animation:tapRipple 0.5s ease forwards;`;
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 500);
+    }, { passive: true });
+  }
+</script>
+</body>
+</html>
